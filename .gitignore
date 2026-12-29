@@ -1,0 +1,24 @@
+# Publish source files only. Course work can be written to arbitrary paths.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/SKILL.md
+!/LICENSE*
+!/requirements.txt
+!/install.py
+!/agents/
+/agents/*
+!/agents/openai.yaml
+!/scripts/
+/scripts/*
+!/scripts/*.py
+!/scripts/reader.html
+!/tests/
+/tests/*
+!/tests/test_*.py
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/*.yml

@@ -1,0 +1,3 @@
+interface:
+  display_name: "河海大学录播与转写"
+  short_description: "下载河海大学课程录播，优先课件视角，生成分节文字稿与时间轴字幕"

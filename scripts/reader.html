@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%% · 检索回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171817;background:#f7f7f4;font:15px/1.6 "Microsoft YaHei UI",sans-serif}button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #444;outline-offset:1px}
+body>header{display:flex;align-items:center;justify-content:space-between;padding:17px 3vw;border-bottom:1px solid #d7d7d2;background:white;gap:15px}
+h1{font-size:21px;margin:0;letter-spacing:.03em}small,#info{font-size:13px;color:#60635e}
+main{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(360px,1fr);gap:2.6vw;max-width:1740px;margin:auto;padding:24px 3vw}
+video{display:block;width:100%;background:#111;border-radius:5px;aspect-ratio:16/9;object-fit:contain}
+#tools,.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tools{margin:14px 0 0}
+#tools select:first-child{flex:1;min-width:130px;max-width:100%}
+select,button,input{padding:8px 12px;border:1px solid #cccdc9;background:white;border-radius:5px}
+button:disabled{cursor:default;color:#999}
+input{min-width:95px;width:100%;flex:1;padding:10px 15px}
+#scope{display:flex;gap:3px;align-items:center;white-space:nowrap;font-size:14px}
+#scope input{flex:none;min-width:auto;width:17px;height:17px;accent-color:#222}
+#info{padding:12px 0;display:flex;justify-content:space-between;align-items:center}
+#scroll{height:calc(100vh - 206px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-top:1px solid #bbb}
+.row{display:flex;gap:12px;text-align:left;align-items:flex-start;padding:12px 10px;background:transparent;border:0;border-bottom:1px solid #deded9;width:100%;border-radius:0}
+.row:hover{background:#ecece7}.row.here{background:#e1e2dc;box-shadow:inset 3px 0 #161616}
+time{font:13px/1.95 Consolas,monospace;color:#555;white-space:nowrap}
+.row span{line-height:1.8}.row b{font-size:12px;color:#666;display:block}
+#caption{min-height:64px;font-size:17px;padding:13px 3px;line-height:1.75}
+mark{background:#ffe29d;color:#151515}#err{color:#a02d1e}
+#after{border-top:1px solid #d4d4cf;display:flex;align-items:center;gap:11px;font-size:13px;padding-top:14px;justify-content:space-between}
+#after label{display:flex;align-items:center;gap:6px}
+#name{font-size:16px;font-weight:600;padding:0 0 13px}
+@media(max-width:840px){body>header{padding:10px 4vw}main{display:block;padding:10px 4vw}h1{font-size:18px}
+video{max-height:34vh}#tools{margin-top:7px}#caption{padding:6px 0;min-height:40px;font-size:15px}#after{border:none;padding:0 0 13px}#after small{display:none}#scroll{height:50vh}#name{font-size:13px;padding-bottom:6px}input,select,button{padding:6px 7px}}
+</style></head>
+<body>
+<header><h1>%%TITLE%%</h1><small id="summary"></small></header>
+<main><section>
+<div id="name"></div>
+<video id="v" controls playsinline preload="metadata"></video>
+<div id="err" role="status"></div>
+<div id="tools"><button id="prev">上一节</button><select id="lesson" aria-label="选择课次"></select><button id="next">下一节</button></div>
+<div id="caption" aria-live="off"></div>
+<div id="after"><small>语音自动转写，术语和数字请核对原声</small><label>倍速<select id="rate" aria-label="播放速度"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label></div>
+</section>
+<section><div class="filters"><input type="search" id="find" aria-label="搜索文字稿" placeholder="搜索全部课次，例如「用例」"><label id="scope"><input id="only" type="checkbox">只看本节</label></div>
+<div id="info"><span id="count"></span><button id="follow">跟随播放</button></div>
+<div id="scroll" tabindex="0" aria-label="点击文字跳转到录播"></div></section></main>
+<script>
+'use strict';
+const lectures=%%LECTURES%%;
+const el=k=>document.getElementById(k),v=el('v'),list=el('scroll'),lesson=el('lesson'),search=el('find'),only=el('only'),rate=el('rate');
+const n=x=>String(x).padStart(2,'0'),stamp=t=>[Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(n).join(':');
+const clear=e=>e.replaceChildren();
+let cur=0,follow=true,showing=null,active=-1,found=[],shown=0;
+const all=lectures.flatMap(([name,url,lines],k)=>lines.map((x,j)=>[k,j,x[0],x[2]]));
+el('summary').textContent=lectures.length+' 节课  ·  文字检索与回放';
+lectures.forEach(([name],i)=>lesson.add(new Option(n(i+1)+'   '+name.replaceAll('_','  '),i)));
+function choose(k,t=0,play=false){
+ if(k<0||k>=lectures.length)return;
+ const changed=!v.getAttribute('src')||k!==cur;
+ cur=k;lesson.value=String(k);el('prev').disabled=!k;el('next').disabled=k+1===lectures.length;
+ el('name').textContent='第 '+n(k+1)+' 节　'+lectures[k][0].replaceAll('_','  ');
+ if(changed){el('err').textContent='';v.src=lectures[k][1];v.playbackRate=Number(rate.value);el('caption').textContent='';active=-1}
+ v.currentTime=t/1000;
+ if(changed&&(!search.value.trim()||only.checked))render();
+ if(play)v.play().catch(()=>{});
+ sync();
+}
+function draw(){
+ const f=document.createDocumentFragment(),key=search.value.trim();
+ for(let p=shown;p<Math.min(found.length,shown+180);p++){
+  const [k,j,t,text]=found[p],b=document.createElement('button'),time=document.createElement('time'),msg=document.createElement('span');
+  b.className='row';b.id='r'+k+'-'+j;time.textContent=stamp(t);b.append(time,msg);
+  if(key&&!only.checked){const z=document.createElement('b');z.textContent='第 '+n(k+1)+' 节';msg.append(z)}
+  const at=key?text.toLowerCase().indexOf(key.toLowerCase()):-1;
+  if(at<0)msg.append(text);
+  else{const tag=document.createElement('mark');tag.textContent=text.slice(at,at+key.length);msg.append(text.slice(0,at),tag,text.slice(at+key.length))}
+  b.onclick=()=>choose(k,t,true);f.append(b)
+ }
+ shown+=180;list.append(f)
+}
+function render(){
+ const key=search.value.trim().toLowerCase();
+ found=all.filter(([k,j,t,x])=>(key&&!only.checked||k===cur)&&(!key||x.toLowerCase().includes(key)));
+ clear(list);shown=0;list.scrollTop=0;showing=null;
+ el('count').textContent=(key?'匹配 '+found.length+' 条 · '+new Set(found.map(r=>r[0])).size+' 节':'本节 '+found.length+' 条 · 点击文字回听');
+ draw();if(!key)while(shown<found.length)draw();sync()
+}
+function sync(){
+ const ms=v.currentTime*1000,rows=lectures[cur][2];let l=0,r=rows.length;
+ while(l<r){const m=(l+r)>>1;if(rows[m][0]<=ms)l=m+1;else r=m}
+ const j=l-1,s=j>=0&&rows[j][1]>ms?rows[j][2]:'';
+ if(el('caption').textContent!==s)el('caption').textContent=s;
+ const node=el('r'+cur+'-'+j);
+ if(showing!==node){if(showing)showing.classList.remove('here');showing=node;
+ if(node){node.classList.add('here');if(follow&&!search.value.trim())list.scrollTop+=node.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight*.27}}
+ active=j
+}
+v.ontimeupdate=sync;v.onseeked=sync;
+v.onloadedmetadata=()=>v.playbackRate=Number(rate.value);
+v.onerror=()=>el('err').textContent='未能播放。请用本机浏览器打开此页，并保持录播与文字稿的相对目录不变。';
+rate.onchange=()=>v.playbackRate=Number(rate.value);
+lesson.onchange=()=>{search.value='';choose(Number(lesson.value),0,!v.paused);render()};
+el('prev').onclick=()=>{search.value='';choose(cur-1,0,!v.paused)};
+el('next').onclick=()=>{search.value='';choose(cur+1,0,!v.paused)};
+el('follow').onclick=()=>{search.value='';follow=true;render()};
+list.onwheel=list.ontouchstart=()=>follow=false;
+list.onscroll=()=>{if(shown<found.length&&list.scrollTop+list.clientHeight>list.scrollHeight-70)draw()};
+only.onchange=render;search.oninput=render;
+if(lectures.length){choose(0);render()}
+</script></body></html>
