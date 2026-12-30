@@ -1,6 +1,6 @@
 # hhu-campus-lectures
 
-河海大学（HHU）课堂录播下载与本地转写工具。提供通用 Agent Skill 和独立 CLI，可在 Codex、Claude Code、OpenCode 或 PowerShell 中使用。
+河海大学（HHU）课堂录播下载与本地转写工具。可通过 AI Agent 或命令行使用。
 
 - **获取录播**　本人在临时 Edge 窗口登录。按学期、课程、周次、日期或节次筛选，默认优先课件，缺少课件时选教师。
 - **本地转写**　使用 SenseVoiceSmall 和 Silero VAD 在 CPU 上转写中文。已有本地视频、录音时无需学校账号。
@@ -13,7 +13,7 @@
 
 ### 让 Agent 安装（推荐）
 
-把下面这句话发给能在本机执行命令的 Codex、Claude Code 或 OpenCode。
+把下面这句话发给你的 AI Agent。它需要支持 Agent Skills 标准，并能在本机执行命令。
 
 ```text
 请按 https://github.com/Jingzhe-Studio/hhu-campus-lectures 的 README 安装这个 Skill，配好录播下载和本地转写并完成自检。
@@ -25,11 +25,15 @@
 
 推荐 Windows 10/11 和 [Python 3.12 x64](https://www.python.org/downloads/)。首次安装会下载 Python 依赖和约 240 MB 的模型，无需显卡。下载录播需要 Microsoft Edge，到时由你在浏览器里登录。安装和自检无需学校账号。
 
-### Agent 安装步骤与手动安装
+### Agent 安装步骤
 
-1. 按当前工具选择下表中的用户级目录，把整个仓库放进去，确保 `SKILL.md`、`install.py` 和 `scripts/` 在同一层。已有安装时先检查本地改动，避免覆盖。
+1. 查阅当前 Agent 的技能目录规则，将整个仓库安装到它的用户级技能目录下，文件夹命名为 `hhu-campus-lectures`。确保 `SKILL.md`、`install.py` 和 `scripts/` 直接位于该文件夹内。已有安装时先检查本地改动，避免覆盖。
 2. 在技能目录运行 `python install.py --source cn`（Python 3.10 及以上）。安装器会创建虚拟环境、安装依赖、下载模型并自动自检。
 3. 确认安装器输出“安装完成”，再告知用户安装路径和调用方法。若自检失败，报告出错的步骤。安装期间无需打开课程或下载录播。
+
+### 手动安装 Skill
+
+下表以几款常见工具为例。使用其他 Agent 时，按其文档选择技能目录。
 
 | 工具 | 用户级安装目录 | 新会话中的调用示例 |
 | --- | --- | --- |
@@ -37,7 +41,7 @@
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/hhu-campus-lectures` | `/hhu-campus-lectures 把当前目录的讲座.mp4 转成文字和字幕` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/hhu-campus-lectures` 或 `~/.config/opencode/skills/hhu-campus-lectures` | `使用 hhu-campus-lectures 下载第 3 周《软件需求工程》的课件视角` |
 
-手动安装时，在 PowerShell 中运行以下命令。默认位置供 Codex 和 OpenCode 共用。使用 Claude Code 时，将第一行改为 `$dir = "$HOME/.claude/skills"`，OpenCode 也能读取该目录。
+在 PowerShell 中运行以下命令。将第一行的 `$dir` 设为当前工具的技能目录，不要在末尾加上 `hhu-campus-lectures`。支持 `~/.agents/skills/` 的工具可以共用下面这份安装。
 
 ```powershell
 $dir = "$HOME/.agents/skills"
@@ -46,7 +50,7 @@ git clone https://github.com/Jingzhe-Studio/hhu-campus-lectures.git "$skill"
 if ($LASTEXITCODE -eq 0) { python "$skill/install.py" --source cn }
 ```
 
-没有 Git 时，可[下载 ZIP](https://github.com/Jingzhe-Studio/hhu-campus-lectures/archive/refs/heads/main.zip)。将解压后含 `SKILL.md` 的文件夹改名为 `hhu-campus-lectures`，放入对应工具的技能目录，再执行上面的第 2、3 步。其他支持 `SKILL.md` 的工具也可按各自的目录规则安装。
+没有 Git 时，可[下载 ZIP](https://github.com/Jingzhe-Studio/hhu-campus-lectures/archive/refs/heads/main.zip)。将解压后含 `SKILL.md` 的文件夹改名为 `hhu-campus-lectures`，放入对应工具的技能目录，进入该文件夹运行 `python install.py --source cn`，确认自检通过。
 
 ### 独立使用命令行
 
