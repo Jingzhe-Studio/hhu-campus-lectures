@@ -9,13 +9,27 @@
 
 这是非官方工具。请只处理自己有权访问和保存的课程。仓库不包含账号、课程内容和模型权重。
 
-## 第一次安装
+## 安装
 
-推荐 Windows 10/11、[Python 3.12 x64](https://www.python.org/downloads/) 和 Microsoft Edge。安装 Python 时勾选 **Add Python to PATH**。中文转写无需显卡。只转写本地文件时不用 Edge。
+### 让 Agent 安装（推荐）
 
-### 方式一　作为 Agent Skill 使用
+把下面这句话发给能在本机执行命令的 Codex、Claude Code 或 OpenCode。
 
-仓库根目录的 `SKILL.md` 是技能入口。按所用工具选择安装位置，整个目录一起安装，保留 `scripts/` 和 `install.py`。运行录播下载需要 Agent 能在本机执行命令并打开 Edge 窗口。
+```text
+请按 https://github.com/Jingzhe-Studio/hhu-campus-lectures 的 README 安装这个 Skill，配好录播下载和本地转写并完成自检。
+```
+
+安装完成后，在新会话中试试这条请求。
+
+> 下载本学期《软件需求工程》第 3 周的录播。优先选课件视角，缺课件就用教师视角，再生成文字稿、字幕和能点击回听的网页。
+
+推荐 Windows 10/11 和 [Python 3.12 x64](https://www.python.org/downloads/)。首次安装会下载 Python 依赖和约 240 MB 的模型，无需显卡。下载录播需要 Microsoft Edge，到时由你在浏览器里登录。安装和自检无需学校账号。
+
+### Agent 安装步骤与手动安装
+
+1. 按当前工具选择下表中的用户级目录，把整个仓库放进去，确保 `SKILL.md`、`install.py` 和 `scripts/` 在同一层。已有安装时先检查本地改动，避免覆盖。
+2. 在技能目录运行 `python install.py --source cn`（Python 3.10 及以上）。安装器会创建虚拟环境、安装依赖、下载模型并自动自检。
+3. 确认安装器输出“安装完成”，再告知用户安装路径和调用方法。若自检失败，报告出错的步骤。安装期间无需打开课程或下载录播。
 
 | 工具 | 用户级安装目录 | 新会话中的调用示例 |
 | --- | --- | --- |
@@ -23,7 +37,7 @@
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/hhu-campus-lectures` | `/hhu-campus-lectures 把当前目录的讲座.mp4 转成文字和字幕` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/hhu-campus-lectures` 或 `~/.config/opencode/skills/hhu-campus-lectures` | `使用 hhu-campus-lectures 下载第 3 周《软件需求工程》的课件视角` |
 
-在 PowerShell 中运行。默认位置供 Codex 和 OpenCode 共用。使用 Claude Code 时，将第一行改为 `$dir = "$HOME/.claude/skills"`，OpenCode 也能读取该目录。
+手动安装时，在 PowerShell 中运行以下命令。默认位置供 Codex 和 OpenCode 共用。使用 Claude Code 时，将第一行改为 `$dir = "$HOME/.claude/skills"`，OpenCode 也能读取该目录。
 
 ```powershell
 $dir = "$HOME/.agents/skills"
@@ -32,13 +46,9 @@ git clone https://github.com/Jingzhe-Studio/hhu-campus-lectures.git "$skill"
 if ($LASTEXITCODE -eq 0) { python "$skill/install.py" --source cn }
 ```
 
-看到“安装完成”后，打开新会话，按上表调用。也可以直接描述需求，例如
+没有 Git 时，可[下载 ZIP](https://github.com/Jingzhe-Studio/hhu-campus-lectures/archive/refs/heads/main.zip)。将解压后含 `SKILL.md` 的文件夹改名为 `hhu-campus-lectures`，放入对应工具的技能目录，再执行上面的第 2、3 步。其他支持 `SKILL.md` 的工具也可按各自的目录规则安装。
 
-> 下载本学期《软件需求工程》第 3 周的录播。优先选课件视角，缺课件就用教师视角，再生成文字稿、字幕和能点击回听的网页。
-
-其他能读取 `SKILL.md` 的工具也可按各自的技能目录规则安装。没有 Git 时，下载下方 ZIP，将解压后含 `SKILL.md` 的文件夹改名为 `hhu-campus-lectures`，放进对应的技能目录，再进入该文件夹运行 `python install.py --source cn`。
-
-### 方式二　独立使用命令行
+### 独立使用命令行
 
 无需安装 AI 助手或配置 API 密钥。[下载 ZIP](https://github.com/Jingzhe-Studio/hhu-campus-lectures/archive/refs/heads/main.zip)，解压后进入能看到 `install.py` 的目录，打开 PowerShell 执行
 
@@ -47,16 +57,7 @@ python install.py --source cn
 $py = ".\.venv\Scripts\python.exe"
 ```
 
-安装器在仓库内创建独立的 `.venv`，安装所需的 Python 包和 FFmpeg，并自检环境。再次运行可以补齐缺失的组件。每次新开 PowerShell 窗口时，在仓库目录重新设置一次 `$py`。
-
-| 想做什么 | 安装命令 |
-| --- | --- |
-| 下载和转写 | `python install.py --source cn` |
-| 仅从平台下载，跳过语音模型 | `python install.py --mode download` |
-| 仅转写本地文件，跳过浏览器 | `python install.py --mode local --source cn` |
-| 自备 SenseVoice 和 VAD 模型 | `python install.py --mode local --no-models` |
-
-`--source cn` 通过 ModelScope 获取 SenseVoice，省略时使用 Hugging Face。首次配置转写需下载约 240 MB 的模型文件，另有 Python 依赖。改名后沿用原模型缓存目录  `~/.cache/campus-lectures/models/`。两种来源使用相同的模型文件校验值。
+安装器会创建独立的 `.venv` 环境并完成自检。每次新开 PowerShell 窗口时，在仓库目录重新设置一次 `$py`。
 
 ## 命令行用法
 
@@ -100,7 +101,7 @@ $work = "$HOME/课堂资料/$term/$course"
 
 周次、节次和日期可以重复传入。同类选项取并集，不同类取交集，排除日期优先。一次课含多段时会保留每一段。
 
-### 查看结果
+## 查看结果
 
 ```text
 课堂资料/
@@ -120,9 +121,23 @@ $work = "$HOME/课堂资料/$term/$course"
 
 检查下载结果和转录结果里的失败项。自动识别可能漏听，术语、公式和数字请回听原声。中断后原样重跑即可。换学期或课程时新建工作目录，换模型或更换输入清单时新建文字稿目录。
 
-## 可选配置与排错
+<details>
+<summary><strong>可选配置与排错</strong></summary>
 
-- **找不到 Python**　运行 `python --version` 检查。如果装了 Python Launcher，也可以把上面安装命令中的 `python` 换成 `py -3.12`。
+### 安装选项
+
+| 想做什么 | 安装命令 |
+| --- | --- |
+| 下载和转写 | `python install.py --source cn` |
+| 仅从平台下载，跳过语音模型 | `python install.py --mode download` |
+| 仅转写本地文件，跳过浏览器 | `python install.py --mode local --source cn` |
+| 自备 SenseVoice 和 VAD 模型 | `python install.py --mode local --no-models` |
+
+`--source cn` 通过 ModelScope 获取 SenseVoice，省略时使用 Hugging Face。模型缓存目录为 `~/.cache/campus-lectures/models/`。两种来源使用相同的模型文件校验值。
+
+### 环境与下载
+
+- **找不到 Python**　运行 `python --version` 检查。安装 Python 时勾选 **Add Python to PATH**。如果装了 Python Launcher，也可以把上面安装命令中的 `python` 换成 `py -3.12`。
 - **依赖下载慢**　可在当前 PowerShell 中设置 `$env:PIP_INDEX_URL = "https://mirrors.huaweicloud.com/repository/pypi/simple/"` 后重试。这个选项只影响 Python 包。模型下载可换 `--source hf` 或 `--source cn`。
 - **手动提供模型**　在 `sense.py` 后增加 `--model 路径/model.int8.onnx --tokens 路径/tokens.txt --vad 路径/silero_vad.onnx`。默认使用 [sherpa-onnx 的 SenseVoice 导出](https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17)、[ModelScope 镜像](https://modelscope.cn/models/WEAAEW/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17) 和 [Silero VAD](https://github.com/snakers4/silero-vad)。请遵守各项目和模型自己的许可条款。
 - **CPU 或内存紧张**　将 `--jobs` 降为 1 或 2。每个进程一次处理一个视频，默认每 300 秒保存进度。
@@ -131,8 +146,7 @@ $work = "$HOME/课堂资料/$term/$course"
 - **已有同名文件或地址失效**　仅复用已登记且文件信息匹配的录播。服务器支持 Range 且提供可用文件标识时才续传。用原目录重跑获取新的播放地址。保留本机的 `.lectures` 和 `.sense` 用于恢复。
 - **平台页面变化**　下载功能适配河海大学教学中心的网页版录播列表。若平台改版，请先核对课程和机位，报错时只提供脱敏后的错误类型与操作步骤。
 
-<details>
-<summary>命令行手动指定校园网网卡和 DNS（Windows）</summary>
+### 命令行手动指定校园网网卡和 DNS（Windows）
 
 在 PowerShell 中运行以下命令。先根据校园网名称找到 `InterfaceIndex`，再按同一个编号查找 `ServerAddresses` 中的 IPv4 DNS 地址。
 
@@ -145,6 +159,6 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object InterfaceIndex, S
 
 </details>
 
-### 维护
+## 维护
 
 在仓库根目录运行 `python -m unittest discover -s tests -v`。测试使用模拟数据，无需校园账号或联网。提交问题或改动前请检查暂存区，避免包含登录凭据、临时播放地址、课件、字幕或个人信息。
