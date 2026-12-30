@@ -3,7 +3,7 @@
 河海大学（HHU）课堂录播下载与本地转写工具。提供通用 Agent Skill 和独立 CLI，可在 Codex、Claude Code、OpenCode 或 PowerShell 中使用。
 
 - **获取录播**　本人在临时 Edge 窗口登录。按学期、课程、周次、日期或节次筛选，默认优先课件，缺少课件时选教师。
-- **本地转写**　中文默认使用 SenseVoiceSmall 和 Silero VAD，在 CPU 上处理。可选 Whisper。已有本地视频、录音时无需学校账号。
+- **本地转写**　使用 SenseVoiceSmall 和 Silero VAD 在 CPU 上转写中文。已有本地视频、录音时无需学校账号。
 - **检索回放**　生成每节 TXT、SRT 字幕、合并全文和离线网页。跨课次搜索，点击一句话跳回视频，还可以调速、跟随播放。
 - **中断恢复**　已完成的视频和语音分段可以复用。安装程序单独下载模型并核对 SHA-256，录播和转写内容留在本机。
 
@@ -128,7 +128,7 @@ $work = "$HOME/课堂资料/$term/$course"
 - **CPU 或内存紧张**　将 `--jobs` 降为 1 或 2。每个进程一次处理一个视频，默认每 300 秒保存进度。
 - **环境检查**　运行 `& $py scripts/doctor.py`，只装了部分组件时加上与安装一致的 `--mode` 和 `--no-models`。可通过 `LECTURE_FFMPEG` 指定已有 FFmpeg 的可执行文件路径。
 - **学校平台连接超时**　请先确认已连接校园网。使用 Skill 时，Agent 会在 Windows 上检查当前网卡和 DNS，确认校园网线路后自动重试一次。无需关闭 Clash 或修改系统代理。直接运行命令行时，可按下方说明手动指定。
-- **已有同名文件或地址失效**　仅复用已登记且文件信息匹配的录播。服务器支持 Range 且提供可用文件标识时才续传。用原目录重跑获取新的播放地址。保留本机的 `.lectures`、`.sense` 和 `.transcript` 用于恢复。
+- **已有同名文件或地址失效**　仅复用已登记且文件信息匹配的录播。服务器支持 Range 且提供可用文件标识时才续传。用原目录重跑获取新的播放地址。保留本机的 `.lectures` 和 `.sense` 用于恢复。
 - **平台页面变化**　下载功能适配河海大学教学中心的网页版录播列表。若平台改版，请先核对课程和机位，报错时只提供脱敏后的错误类型与操作步骤。
 
 <details>
@@ -144,15 +144,6 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object InterfaceIndex, S
 在原下载命令末尾加上 `--campus-index 接口号 --dns 校园网DNS地址`，将两处占位值换成刚查到的值。网络切换后请重新查询。参数仅对本次运行生效。遇到证书错误、登录失效、权限不足或限流时，请停止重试并按平台提示处理。
 
 </details>
-
-### Whisper 备选
-
-需要其他语言或同时导出 WAV 时，可在虚拟环境安装 [OpenAI Whisper](https://github.com/openai/whisper) 并提供可信的本地权重。下例要求事先备好 `medium.pt`，请按实际路径调整。
-
-```powershell
-& $py -m pip install openai-whisper
-& $py scripts/transcribe.py "$HOME/Videos/讲座.mp4" --model "$HOME/.cache/whisper/medium.pt" --lang auto --audio --out "$HOME/课堂资料/Whisper文字稿"
-```
 
 ### 维护
 

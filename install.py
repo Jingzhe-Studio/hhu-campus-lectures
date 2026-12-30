@@ -44,7 +44,7 @@ def fetch_models(pip, origin):
             print("准备模型文件", name, flush=True)
             stage = Path(tmp) / name
             if name == "silero_vad.onnx":
-                # Take only the ONNX data from the wheel. No PyTorch needed.
+                # Extract only the ONNX model from the wheel.
                 subprocess.run(
                     [
                         *pip,

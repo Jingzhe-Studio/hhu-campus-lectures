@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import fetch
-import transcribe
+import lecture_export
 import sense
 from media_utils import save
 
@@ -130,8 +130,8 @@ class Exports(unittest.TestCase):
             root = Path(tmp) / "文字稿"
             f = root.parent / "media" / "示例 #1.mp4"
             rows = [[1234, 4567, "示例 </script><script>"], [3600000, 3602000, "结束。"]]
-            transcribe.export(root, f.stem, rows)
-            transcribe.combine(root, [(f, rows)])
+            lecture_export.export(root, f.stem, rows)
+            lecture_export.combine(root, [(f, rows)])
             sub = (root / "字幕" / (f.stem + ".srt")).read_text(encoding="utf8")
             self.assertIn("00:00:01,234 --> 00:00:04,567", sub)
             self.assertIn("01:00:00,000", sub)

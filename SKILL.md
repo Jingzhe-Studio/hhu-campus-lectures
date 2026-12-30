@@ -45,7 +45,7 @@ description: 下载河海大学教学中心本人有权保存的课程录播，�
 
 ## 转录和交付
 
-中文课默认用 SenseVoiceSmall。紧接下载时用本次成功清单。独立处理本地单个文件或媒体目录时去掉 `--from-report`。目录只扫描顶层。用户要求 Whisper、其他语言或另存音频时，参考 README 的可选方案。
+使用 SenseVoiceSmall 转写中文。紧接下载时用本次成功清单。独立处理本地单个文件或媒体目录时去掉 `--from-report`。目录只扫描顶层。
 
 ```powershell
 & $py "$s/scripts/sense.py" "./课程/录播" --from-report --out "./课程/文字稿" --jobs 4

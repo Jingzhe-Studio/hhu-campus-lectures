@@ -9,8 +9,8 @@ import time
 import re
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from media_utils import MODELS, probe, read, save, signature, ffmpeg
-from transcribe import combine, export, EXT
+from media_utils import EXT, MODELS, probe, read, save, signature, ffmpeg
+from lecture_export import combine, export
 
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"

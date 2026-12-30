@@ -6,6 +6,7 @@ import shutil
 import subprocess
 
 MODELS = Path.home() / ".cache/campus-lectures/models"
+EXT = {".mp4", ".m4a", ".mp3", ".wav", ".mkv", ".flac", ".webm", ".aac", ".ogg", ".mov", ".m4v"}
 
 
 def write(file, content):
