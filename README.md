@@ -127,9 +127,23 @@ $work = "$HOME/课堂资料/$term/$course"
 - **手动提供模型**　在 `sense.py` 后增加 `--model 路径/model.int8.onnx --tokens 路径/tokens.txt --vad 路径/silero_vad.onnx`。默认使用 [sherpa-onnx 的 SenseVoice 导出](https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17)、[ModelScope 镜像](https://modelscope.cn/models/WEAAEW/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17) 和 [Silero VAD](https://github.com/snakers4/silero-vad)。请遵守各项目和模型自己的许可条款。
 - **CPU 或内存紧张**　将 `--jobs` 降为 1 或 2。每个进程一次处理一个视频，默认每 300 秒保存进度。
 - **环境检查**　运行 `& $py scripts/doctor.py`，只装了部分组件时加上与安装一致的 `--mode` 和 `--no-models`。可通过 `LECTURE_FFMPEG` 指定已有 FFmpeg 的可执行文件路径。
-- **网络超时**　下载脚本使用临时 Edge 并直连学校站点，不改全局代理。确认已连接校园网，在 Windows 用 `Get-NetConnectionProfile` 和 `Get-DnsClientServerAddress -AddressFamily IPv4` 核实校园网卡及其 DNS。需要时同时指定 `--campus-index 接口号 --dns 校园网DNS地址`。证书错误请先检查网络。登录失效、权限不足或限流时应停止，按平台提示处理。
+- **学校平台连接超时**　请先确认已连接校园网。使用 Skill 时，Agent 会在 Windows 上检查当前网卡和 DNS，确认校园网线路后自动重试一次。无需关闭 Clash 或修改系统代理。直接运行命令行时，可按下方说明手动指定。
 - **已有同名文件或地址失效**　仅复用已登记且文件信息匹配的录播。服务器支持 Range 且提供可用文件标识时才续传。用原目录重跑获取新的播放地址。保留本机的 `.lectures`、`.sense` 和 `.transcript` 用于恢复。
 - **平台页面变化**　下载功能适配河海大学教学中心的网页版录播列表。若平台改版，请先核对课程和机位，报错时只提供脱敏后的错误类型与操作步骤。
+
+<details>
+<summary>命令行手动指定校园网网卡和 DNS（Windows）</summary>
+
+在 PowerShell 中运行以下命令。先根据校园网名称找到 `InterfaceIndex`，再按同一个编号查找 `ServerAddresses` 中的 IPv4 DNS 地址。
+
+```powershell
+Get-NetConnectionProfile | Select-Object Name, InterfaceAlias, InterfaceIndex
+Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object InterfaceIndex, ServerAddresses
+```
+
+在原下载命令末尾加上 `--campus-index 接口号 --dns 校园网DNS地址`，将两处占位值换成刚查到的值。网络切换后请重新查询。参数仅对本次运行生效。遇到证书错误、登录失效、权限不足或限流时，请停止重试并按平台提示处理。
+
+</details>
 
 ### Whisper 备选
 

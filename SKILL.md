@@ -27,6 +27,22 @@ description: 下载河海大学教学中心本人有权保存的课程录播，�
 - 确认课次.json 和下载结果.json 属于本次任务。区分课次和视频分段，核对读取失败、未完成、未尝试、无音轨和已排除项。遇到限流或登录权限问题停止并说明。
 - 同一任务可按原参数重跑。不要删除 .lectures 或替换已有同名视频。若只取过列表，本次并没有下载清单可供转录。
 
+### Windows 校园网连接超时
+
+首次运行按默认方式直连。访问学校站点或下载媒体时，若连接超时或 DNS 解析失败，按以下步骤排查。登录等待超时、页面元素未出现或模型下载失败不走此流程。遇到证书错误、登录失效、权限不足或限流，停止并说明原因。
+
+1. 由 Agent 在本机执行下列只读命令。每次排查都重新查询，按 `InterfaceIndex` 匹配同一接口的网络名称和 IPv4 DNS，勿保存或沿用上次的值。
+
+   ```powershell
+   Get-NetConnectionProfile | Select-Object Name, InterfaceAlias, InterfaceIndex, IPv4Connectivity
+   Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object InterfaceIndex, InterfaceAlias, ServerAddresses
+   ```
+
+2. 结合已连接的网络名称、网卡类型和用户提供的校园网信息确认接口。不要按列表顺序猜测，也不要把 Clash TUN 的 DNS 当作校园网 DNS。无法确定时只问用户当前连接的校园网名称。未连接校园网或没有可用的对应 DNS 时，停止并说明原因。
+3. 保留原命令的筛选条件和输出目录，添加或更新 `--campus-index 接口号 --dns 校园网DNS地址`。使用当前接口号和该接口 `ServerAddresses` 中的一个校园网 DNS 地址。只重试一次。若再次打开 Edge，请用户自行登录。重试仍失败时报告失败阶段和原因。
+
+全程保持 Clash、VPN 和系统网络配置不变，不关闭证书校验。
+
 ## 转录和交付
 
 中文课默认用 SenseVoiceSmall。紧接下载时用本次成功清单。独立处理本地单个文件或媒体目录时去掉 `--from-report`。目录只扫描顶层。用户要求 Whisper、其他语言或另存音频时，参考 README 的可选方案。
