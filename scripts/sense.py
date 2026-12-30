@@ -1,4 +1,4 @@
-"""SenseVoiceSmall / Silero VAD for campus-lectures, local ONNX files only."""
+"""SenseVoiceSmall / Silero VAD for hhu-campus-lectures, local ONNX files only."""
 
 import os
 import sys
